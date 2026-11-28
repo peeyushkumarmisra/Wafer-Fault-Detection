@@ -12,7 +12,7 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
-from sklearn.metrics import r2_score
+from sklearn.metrics import f1_score
 
 @dataclass
 class TrainerConfig:
@@ -37,7 +37,6 @@ class Trainer:
         self.trainer_config = TrainerConfig()
     
     def start_trainer(self, train_arr, test_arr, preprocessor_path):
-        AWS_S3_BUCKET_NAME = "sensor-deployment"
         try:
             logging.info('Splitting training and test datasets')
             x_train, y_train = train_arr[:,:-1], train_arr[:,-1]
@@ -72,8 +71,9 @@ class Trainer:
 
             utils.save_obj(filepath=self.trainer_config.trainer_filepath, obj=custom_model)
             predicted = bmodel.predict(x_test)
-            r2 = r2_score(y_test, y_pred= predicted)
-            return r2
+            score = f1_score(y_test, predicted, average='macro')
+            logging.info(f'Test macro-F1: {score:.4f}')
+            return score
 
         except Exception as e:
             logging.info('Error in Data Training')
