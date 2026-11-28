@@ -1,9 +1,9 @@
 from pymongo.mongo_client import MongoClient
 import pandas as pd
-import json
+import os
 
 # Uniform Resource Indentifier
-uri = "mongodb+srv://Piyush:cUxjKK4nwQVaHuK4@cluster0.opvarp6.mongodb.net/?retryWrites=true&w=majority"
+uri = os.environ['MONGODB_URI']  # set this in your shell; never commit credentials
 
 # Create a new client and connect to the server
 client = MongoClient(uri)
@@ -13,7 +13,7 @@ DATABASE_NAME = 'wafer_data'
 COLLECTION_NAME = 'wafer'
 
 # Reading our .csv file
-df = pd.read_csv(r'C:\Users\p12m9\Documents\Python Coding\PW\Projects\P2)_WaferFaultDectection\notebook\wafer.csv')
+df = pd.read_csv(os.path.join('notebook', 'wafer.csv'))
 df = df.drop('Unnamed: 0', axis=1)
 
 # Convert DataFrame to list of dictionaries with column names as keys
