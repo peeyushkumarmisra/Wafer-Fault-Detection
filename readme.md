@@ -1,12 +1,24 @@
-# 📄✏ Sensor Fault Detection Project
-**Brief:** In electronics, a **wafer** (also called a slice or substrate) is a thin slice of semiconductor, such as a crystalline silicon (c-Si), used for the fabrication of integrated circuits and, in photovoltaics, to manufacture solar cells. The wafer serves as the substrate(serves as foundation for contruction of other components) for microelectronic devices built in and upon the wafer. 
+# Wafer Fault Detection: End-to-End ML Pipeline
 
-It undergoes many microfabrication processes, such as doping, ion implantation, etching, thin-film deposition of various materials, and photolithographic patterning. Finally, the individual microcircuits are separated by wafer dicing and packaged as an integrated circuit.
+Classifies semiconductor wafers as **good or faulty** from 590 sensor readings per wafer, packaged as a train-and-predict web service.
 
-#### Dataset is taken from Kaggle and stored in mongodb
-#### My Terminal Comands
-01. python -m venv env
-02. Set-ExecutionPolicy Bypass -Scope Process
-03. env\Scripts\activate
-04. python setup.py install
-05. python app.py
+## What it does
+- **Ingestion:** data stored in MongoDB Atlas, exported to pandas and split 85/15 (`src/components/ingection.py`).
+- **Preprocessing:** `'na'` → NaN, constant imputation, `RobustScaler`, then **ADASYN** oversampling of the rare faulty class (`src/components/transform.py`).
+- **Model selection:** nine classifiers (logistic regression, SVMs, decision tree, random forest, gradient boosting, XGBoost, LightGBM, k-NN) compared on a validation split by **macro-F1**; the best is saved with its preprocessor (`src/components/trainer.py`).
+- **Serving:** Flask app. `GET /train` retrains; `/predict` takes a CSV upload and returns predictions.
+- **Delivery:** Dockerfile and a GitHub Actions workflow that builds the image and pushes it to Amazon ECR. The CI lint/test steps are placeholders.
+
+## Run locally
+```bash
+pip install -r requirements.txt
+export MONGODB_URI="mongodb+srv://<user>:<password>@<cluster>/"   # never commit credentials
+python upload.py      # one-off: load notebook/wafer.csv into MongoDB
+python app.py         # http://localhost:5000/train  and  /predict
+```
+
+## Limitations
+- The bundled dataset is tiny (100 wafers, 6 faulty), so any single score is noisy; cross-validation would give a fairer comparison.
+- Built in 2023 as part of the PW Skills Data Science Masters programme.
+
+**Stack:** Python · pandas · scikit-learn · XGBoost · LightGBM · CatBoost · imbalanced-learn · Flask · MongoDB · Docker · GitHub Actions · AWS ECR
