@@ -1,19 +1,18 @@
 import os
 import sys
 import dill
-import boto3
 import numpy as ny
 import pandas as pd
 from src.log import logging
 from src.exception import CustomException
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import r2_score
+from sklearn.metrics import f1_score
 from pymongo import MongoClient
 
 
 def export_collection_as_dataframe(c_name, db_name):
     try:
-        MONGO_DB_URL = "mongodb+srv://Piyush12:EtxAzA28XTrwLjzX@cluster0.83fdgam.mongodb.net/?retryWrites=true&w=majority"
+        MONGO_DB_URL = os.environ['MONGODB_URI']  # set this in your shell; never commit credentials
         mongo_client = MongoClient(MONGO_DB_URL)
         collection = mongo_client[db_name][c_name]
         df = pd.DataFrame(list(collection.find()))
@@ -51,10 +50,8 @@ def evaluate(x, y, models):
                 for i in range(len(list(models))):
                     model = list(models.values())[i]
                     model.fit(X_train, y_train)
-                    y_train_pred = model.predict(X_train)
                     y_test_pred = model.predict(X_test)
-                    train_model_score = r2_score(y_train, y_train_pred)
-                    test_model_score = r2_score(y_test, y_test_pred)
+                    test_model_score = f1_score(y_test, y_test_pred, average='macro')  # classification metric
                     report[list(models.keys())[i]] = test_model_score
                 return report
             except Exception as e:
